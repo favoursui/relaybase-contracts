@@ -23,5 +23,9 @@ jobs:
       - name: Build pinned Gno CLI
         working-directory: .gno
         run: go build -o "$RUNNER_TEMP/gno" ./gnovm/cmd/gno
-      - name: Run realm tests
-        run: '"$RUNNER_TEMP/gno" test -root-dir "$GITHUB_WORKSPACE/.gno" ./registry ./demo'
+      - name: Run registry tests
+        working-directory: registry
+        run: '"$RUNNER_TEMP/gno" test -root-dir "$GITHUB_WORKSPACE/.gno" .'
+      - name: Run demo tests
+        working-directory: demo
+        run: '"$RUNNER_TEMP/gno" test -root-dir "$GITHUB_WORKSPACE/.gno" .'

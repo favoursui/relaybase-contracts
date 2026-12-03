@@ -14,7 +14,8 @@ The sample module paths use the placeholder namespace relaybase. Before deployme
 Use the Gno CLI and source tree matching the network release. CI builds Gno v1.8.1 from source and runs tests for both realms. Locally:
 
 ```sh
-gno test -root-dir /path/to/gno ./registry ./demo
+(cd registry && gno test -root-dir /path/to/gno .)
+(cd demo && gno test -root-dir /path/to/gno .)
 ```
 
 The current tests cover state transitions, ownership checks in internal logic, input validation and render format. A real wallet/devnet test is still required to verify crossing authorization and emitted event encoding.
