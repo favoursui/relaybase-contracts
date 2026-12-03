@@ -1,0 +1,4 @@
+.gno/
+.env
+*.key
+*.pem

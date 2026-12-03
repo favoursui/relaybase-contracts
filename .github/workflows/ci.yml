@@ -1,0 +1,27 @@
+name: Gno contracts CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: gnolang/gno
+          ref: v1.8.1
+          path: .gno
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: .gno/go.mod
+          cache: false
+      - name: Build pinned Gno CLI
+        working-directory: .gno
+        run: go build -o "$RUNNER_TEMP/gno" ./gnovm/cmd/gno
+      - name: Run realm tests
+        run: '"$RUNNER_TEMP/gno" test -root-dir "$GITHUB_WORKSPACE/.gno" ./registry ./demo'
