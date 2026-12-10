@@ -1,0 +1,5 @@
+.gno/
+.env
+*.key
+*.pem
+.deploy/

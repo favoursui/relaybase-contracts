@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $# -ne 1 || ! "${1:-}" =~ ^g1[023456789acdefghjklmnpqrstuvwxyz]{38}$ ]]; then
+  echo "Usage: bash scripts/prepare-onyx.sh <public g1 wallet address>" >&2
+  exit 2
+fi
+
+address="$1"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+out="$root/.deploy/$address"
+if [[ -e "$out" || -L "$out" ]]; then
+  echo "Deployment directory already exists: $out" >&2
+  exit 1
+fi
+mkdir -p "$out"
+
+for realm in registry demo; do
+  mkdir "$out/$realm"
+  cp "$root/$realm/"*.gno "$out/$realm/"
+  sed "s|gno.land/r/relaybase/$realm|gno.land/r/$address/$realm|" \
+    "$root/$realm/gnomod.toml" > "$out/$realm/gnomod.toml"
+done
+
+printf 'Prepared local deployment copies at %s\n' "$out"
+printf 'Registry: gno.land/r/%s/registry\nDemo: gno.land/r/%s/demo\n' "$address" "$address"
+printf 'Network: onyx-1\nRPC: https://rpc.onyx.testnets.gno.land:443\n'
+printf 'Review the module paths and verify the address in gnokey before signing. No transactions were sent.\n'
