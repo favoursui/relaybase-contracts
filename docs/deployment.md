@@ -24,8 +24,8 @@ or RB1|NOT_FOUND. Decimal IDs must be canonical. No private values are included.
 
 1. Install the network-compatible gnokey and gno binaries. Create a local wallet or use Adena; never commit keys or seed phrases.
 2. Fund the test wallet with faucet GNOT. Choose an owned namespace (the address namespace avoids registering a named namespace).
-3. Update both gnomod.toml module paths to the actual namespace. Test again.
-4. Use gnokey maketx addpkg for each package with the matching module path, directory, chain ID and RPC endpoint. Estimate fees, gas and storage deposits using the network guidance. Review the transaction before signing and broadcasting.
+3. For an address namespace, run `bash scripts/prepare-onyx.sh <your-g1-address>` from the repository root. This copies the realms into an ignored `.deploy/<your-g1-address>/` directory and changes only their module paths. Confirm the public address matches your local signer, and run tests from each prepared module directory before deployment. The helper checks address shape only; it does not validate the checksum, fund the wallet, or send transactions. For a registered named namespace, update the module paths manually.
+4. Use gnokey maketx addpkg for each package with the matching module path, prepared directory, chain ID and RPC endpoint. Estimate fees, gas and storage deposits using the network guidance. Review the transaction before signing and broadcasting.
 5. Record the registry deployment block, realm path and transaction receipt.
 6. Call RegisterProject and CreateMonitor targeting the demo realm and DemoEvent. Verify the exact registry events and qrender output using the actual RPC.
 7. Configure backend REGISTRY_PATH, GNO_CHAIN_ID, GNO_RPC_URL and INDEXER_START_HEIGHT to the verified deployment values on a fresh cursor. Enable indexing, verify projections, then configure a controlled HTTPS receiver and test delivery.
