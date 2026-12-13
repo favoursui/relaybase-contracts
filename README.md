@@ -1,6 +1,6 @@
 # Relaybase Contracts
 
-Gno realms for Relaybase, targeting Onyx testnet.
+Relaybase uses Onyx (`onyx-1`) for development and end-to-end testing. Production and submission use Gno mainnet (`gnoland-1`).
 
 ## Realms
 
