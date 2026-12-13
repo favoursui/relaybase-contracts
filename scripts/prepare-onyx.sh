@@ -14,12 +14,18 @@ if [[ -e "$out" || -L "$out" ]]; then
   exit 1
 fi
 mkdir -p "$out"
+cp "$root/gnowork.toml" "$out/"
 
 for realm in registry demo; do
   mkdir "$out/$realm"
   cp "$root/$realm/"*.gno "$out/$realm/"
   sed "s|gno.land/r/relaybase/$realm|gno.land/r/$address/$realm|" \
     "$root/$realm/gnomod.toml" > "$out/$realm/gnomod.toml"
+  mkdir "$out/$realm/filetests"
+  for testfile in "$root/$realm/filetests/"*_filetest.gno; do
+    sed "s|gno.land/r/relaybase/|gno.land/r/$address/|g" \
+      "$testfile" > "$out/$realm/filetests/${testfile##*/}"
+  done
 done
 
 printf 'Prepared local deployment copies at %s\n' "$out"
