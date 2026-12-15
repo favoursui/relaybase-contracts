@@ -11,7 +11,7 @@ The sample module paths use the placeholder namespace relaybase. Before deployme
 
 ## Tests
 
-Use the Gno CLI and source tree matching the network release. CI builds Gno v1.8.1 from source and runs tests for both realms. Locally:
+Use the Gno CLI and source tree matching the network release. CI builds Gno v1.9.0 from source and runs tests for both realms. To run them locally, set `GNOROOT` to the matching checkout.
 
 ```sh
 export GNOROOT=/path/to/matching/gno/source

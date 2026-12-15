@@ -8,12 +8,14 @@ permissions:
 jobs:
   contracts:
     runs-on: ubuntu-latest
+    env:
+      GNOROOT: ${{ github.workspace }}/.gno
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
           repository: gnolang/gno
-          ref: v1.8.1
+          ref: v1.9.0
           path: .gno
           persist-credentials: false
       - uses: actions/setup-go@v5
@@ -37,6 +39,5 @@ jobs:
           bash scripts/prepare-onyx.sh "$address"
           grep -Fx "module = \"gno.land/r/$address/registry\"" ".deploy/$address/registry/gnomod.toml"
           grep -Fx "module = \"gno.land/r/$address/demo\"" ".deploy/$address/demo/gnomod.toml"
-          export GNOROOT="$GITHUB_WORKSPACE/.gno"
           (cd ".deploy/$address" && "$RUNNER_TEMP/gno" test -root-dir "$GNOROOT" ./registry ./demo)
           git diff --exit-code
