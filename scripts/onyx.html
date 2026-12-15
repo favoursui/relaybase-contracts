@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relaybase · Onyx deployment</title>
+<style>
+  :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; background: #111113; color: #f3f3f6 }
+  body { max-width: 760px; margin: 6vh auto; padding: 0 20px; overflow-wrap: anywhere }
+  h1, h2 { margin: 0 0 8px; line-height: 1.25 }
+  h2 { font-size: 20px; text-transform: capitalize }
+  p, summary { color: #babac6 }
+  section { border: 1px solid #36363c; background: #19191d; border-radius: 10px; padding: 20px; margin-top: 20px }
+  code, pre { font-size: 14px }
+  pre { overflow: auto; max-height: 320px; padding: 12px; background: #101013 }
+  details { margin: 14px 0 }
+  summary, button { cursor: pointer }
+  button { padding: 9px 15px; background: #595bdd; border: 0; border-radius: 6px; font: inherit; font-weight: 600; color: white }
+  button:disabled { opacity: .5; cursor: default }
+  a { color: #b5b6ff; margin-left: 12px }
+  [role=status]:empty { display: none }
+</style>
+<main>
+  <h1>Deploy Relaybase on Onyx</h1>
+  <p>Check the account and review each package. Approving in Adena broadcasts that package to onyx-1 and uses test GNOT for fees and storage.</p>
+  <p><code id="address"></code></p>
+  <button id="connect" disabled>Connect Adena</button>
+  <p id="notice" role="status">Loading prepared packages…</p>
+  <template id="realm">
+    <section>
+      <h2></h2>
+      <code></code>
+      <details><summary>Review source files</summary><pre></pre></details>
+      <button disabled></button>
+      <a target="_blank" rel="noopener noreferrer">Check GPAS ↗</a>
+      <p role="status"></p>
+    </section>
+  </template>
+</main>
+<script type="module">
+  const connect = document.querySelector('#connect');
+  const notice = document.querySelector('#notice');
+  const buttons = [];
+  let connected = false;
+
+  function updateControls(busy) {
+    connect.disabled = busy;
+    for (const button of buttons) {
+      button.disabled = busy || !connected || button.dataset.submitted === 'true';
+    }
+  }
+
+  async function checkWallet(address) {
+    const result = await window.adena.GetAccount();
+    if (result.status !== 'success' || result.data?.chainId !== 'onyx-1' || result.data.address !== address) {
+      connected = false;
+      throw new Error('Select the displayed address on onyx-1 in Adena and reconnect.');
+    }
+  }
+
+  function showPackage(address, pkg) {
+    const section = document.querySelector('#realm').content.firstElementChild.cloneNode(true);
+    section.querySelector('h2').textContent = pkg.name;
+    section.querySelector('code').textContent = pkg.path;
+    section.querySelector('pre').textContent = pkg.files.map(file => file.name + '\n' + file.body).join('\n');
+    section.querySelector('a').href = 'https://gpas.onyx.testnets.gno.land/?path=' + pkg.path;
+    const button = section.querySelector('button');
+    const status = section.querySelector('[role=status]');
+    const receiptKey = 'onyx-1:' + pkg.path;
+    const receipt = localStorage.getItem(receiptKey);
+    button.textContent = 'Deploy ' + pkg.name;
+    if (receipt) {
+      button.dataset.submitted = 'true';
+      status.textContent = receipt;
+    }
+    buttons.push(button);
+    button.onclick = async () => {
+      updateControls(true);
+      status.textContent = 'Checking Adena account…';
+      try {
+        await checkWallet(address);
+        status.textContent = 'Review the deployment in Adena.';
+        const result = await window.adena.DoContract({
+          messages: [{
+            type: '/vm.m_addpkg',
+            value: { creator: address, package: pkg, send: '', max_deposit: '' },
+          }],
+        });
+        if (result.status !== 'success') throw new Error(result.message || 'Deployment failed.');
+        button.dataset.submitted = 'true';
+        const hash = result.data?.hash;
+        const height = result.data?.height;
+        status.textContent = hash
+          ? 'Submitted · ' + hash + (height ? ' · Block ' + height : '')
+          : 'Adena returned no hash. Check the wallet history and GPAS before retrying.';
+        if (hash) localStorage.setItem(receiptKey, status.textContent);
+      } catch (error) {
+        status.textContent = error.message || 'Check your wallet history before trying again.';
+      } finally {
+        updateControls(false);
+      }
+    };
+    document.querySelector('main').append(section);
+  }
+
+  try {
+    const response = await fetch('/packages');
+    const { address, packages } = await response.json();
+    document.querySelector('#address').textContent = address;
+    for (const pkg of packages) showPackage(address, pkg);
+    notice.textContent = '';
+    connect.disabled = false;
+    connect.onclick = async () => {
+      updateControls(true);
+      connected = false;
+      try {
+        if (!window.adena) throw new Error('Open this page in a browser with Adena installed.');
+        const result = await window.adena.AddEstablish('Relaybase Onyx', 'onyx-1')
+          .catch(error => {
+            if (error.type === 'ALREADY_CONNECTED') return error;
+            throw error;
+          });
+        if (result.status !== 'success' && result.type !== 'ALREADY_CONNECTED') {
+          throw new Error(result.message || 'Connection declined.');
+        }
+        await checkWallet(address);
+        connected = true;
+        notice.textContent = 'Connected to onyx-1.';
+      } catch (error) {
+        notice.textContent = error.message || 'Unable to connect to Adena.';
+      } finally {
+        updateControls(false);
+      }
+    };
+  } catch (error) {
+    notice.textContent = 'Could not load the prepared packages. ' + error.message;
+  }
+</script>
+</html>

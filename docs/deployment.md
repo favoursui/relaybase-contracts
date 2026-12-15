@@ -40,12 +40,21 @@ or RB1|NOT_FOUND. Decimal IDs must be canonical. No private values are included.
 1. Install the network-compatible gnokey and gno binaries. Create a local wallet or use Adena; never commit keys or seed phrases.
 2. Fund the deploying wallet through the [Onyx faucet](https://faucet.gno.land/). Confirm its balance with `gnokey query bank/balances/<your-g1-address> -remote https://rpc.onyx.testnets.gno.land:443`. Choose an owned namespace (the address namespace avoids registering a named namespace).
 3. For an address namespace, run `bash scripts/prepare-onyx.sh <your-g1-address>` from the repository root. This copies the realms into an ignored `.deploy/<your-g1-address>/` directory and updates the module paths and filetest references to the deployment namespace. Confirm the public address matches your local signer, and run tests from each prepared module directory before deployment. The helper checks address shape only; it does not validate the checksum, fund the wallet, or send transactions. For a registered named namespace, update the module paths manually.
-4. Use gnokey maketx addpkg for each package with the matching module path, prepared directory, chain ID and RPC endpoint. Estimate fees, gas and storage deposits using the network guidance. Review the transaction before signing and broadcasting.
+4. Deploy each prepared package with the funded signer. For Adena, follow the local browser steps below. For the CLI, use `gnokey maketx addpkg` with the matching module path, prepared directory, chain ID and RPC endpoint. Review the fees and storage deposit before signing.
 5. Record the registry deployment block, realm paths and transaction receipts. Look up each exact path on [Onyx GPAS](https://gpas.onyx.testnets.gno.land/). Verify the registry opens at `https://onyx.testnets.gno.land/r/<namespace>/registry` once published. Save the testnet link and path in the DoraHacks build.
 6. Call RegisterProject and CreateMonitor targeting the demo realm and DemoEvent. Verify the exact registry events and qrender output using the actual RPC.
 7. Configure backend REGISTRY_PATH, GNO_CHAIN_ID, GNO_RPC_URL and INDEXER_START_HEIGHT to the verified deployment values on a fresh cursor. Enable indexing, verify projections, then configure a controlled HTTPS receiver and test delivery.
 
 CLI reference: https://docs.gno.land/builders/getting-started/ and https://docs.gno.land/users/interact-with-gnokey/.
+
+### Deploy with Adena on Onyx
+
+After preparation and testing, run `node scripts/serve-onyx.mjs <your-g1-address>` from the contracts repository. The local server loads the prepared module manifests and production source into memory. Restart it after any source or deployment changes.
+
+1. Open [the local deployment page](http://127.0.0.1:4317/) in your Adena browser and connect the displayed account on `onyx-1`.
+2. Review the registry source and click **Deploy registry**. Approving in Adena broadcasts the package. Record the hash and block, then repeat with **Deploy demo**.
+3. Use **Check GPAS** for each path. If a request times out, check Adena history and the package status before retrying. The page stores returned transaction receipts in that browser.
+4. Stop the local server with Ctrl+C when finished.
 
 ## Production and submission
 
