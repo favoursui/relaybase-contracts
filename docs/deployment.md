@@ -7,6 +7,16 @@
 
 Verify the target network and Gno release before signing. [Gno network configurations](https://docs.gno.land/resources/gnoland-networks/)
 
+## Gnome Tavern deadlines
+
+| Milestone | Lagos time (WAT) | UTC |
+| --- | --- | --- |
+| Second and final GNOT batch cutoff | Dec 16, 2026, 2:00 a.m. | Dec 16, 01:00 |
+| Expected payment by, for selected builds | Dec 16, 2026, 2:00 p.m. | Dec 16, 13:00 |
+| Final submission deadline | Dec 18, 2026, 2:00 a.m. | Dec 18, 01:00 |
+
+For the GNOT batch, submit Relaybase on [DoraHacks](https://dorahacks.io/hackathon/gnome-tavern/detail) and deploy on Onyx before the cutoff. Selection requires testnet GPAS clearance and initial screening. If GPAS is still processing the deployment, submit the build before the cutoff and track the pending package. The organizers send mainnet GNOT to the Onyx deployer, once per address. Retain access to that signer. Prize eligibility depends on selection.
+
 ## Public calls
 
 - RegisterProject(name) returns a project ID.
@@ -28,10 +38,10 @@ or RB1|NOT_FOUND. Decimal IDs must be canonical. No private values are included.
 ## Testnet steps
 
 1. Install the network-compatible gnokey and gno binaries. Create a local wallet or use Adena; never commit keys or seed phrases.
-2. Fund the test wallet with faucet GNOT. Choose an owned namespace (the address namespace avoids registering a named namespace).
+2. Fund the deploying wallet through the [Onyx faucet](https://faucet.gno.land/). Confirm its balance with `gnokey query bank/balances/<your-g1-address> -remote https://rpc.onyx.testnets.gno.land:443`. Choose an owned namespace (the address namespace avoids registering a named namespace).
 3. For an address namespace, run `bash scripts/prepare-onyx.sh <your-g1-address>` from the repository root. This copies the realms into an ignored `.deploy/<your-g1-address>/` directory and updates the module paths and filetest references to the deployment namespace. Confirm the public address matches your local signer, and run tests from each prepared module directory before deployment. The helper checks address shape only; it does not validate the checksum, fund the wallet, or send transactions. For a registered named namespace, update the module paths manually.
 4. Use gnokey maketx addpkg for each package with the matching module path, prepared directory, chain ID and RPC endpoint. Estimate fees, gas and storage deposits using the network guidance. Review the transaction before signing and broadcasting.
-5. Record the registry deployment block, realm path and transaction receipt.
+5. Record the registry deployment block, realm paths and transaction receipts. Look up each exact path on [Onyx GPAS](https://gpas.onyx.testnets.gno.land/). Verify the registry opens at `https://onyx.testnets.gno.land/r/<namespace>/registry` once published. Save the testnet link and path in the DoraHacks build.
 6. Call RegisterProject and CreateMonitor targeting the demo realm and DemoEvent. Verify the exact registry events and qrender output using the actual RPC.
 7. Configure backend REGISTRY_PATH, GNO_CHAIN_ID, GNO_RPC_URL and INDEXER_START_HEIGHT to the verified deployment values on a fresh cursor. Enable indexing, verify projections, then configure a controlled HTTPS receiver and test delivery.
 
@@ -42,4 +52,12 @@ CLI reference: https://docs.gno.land/builders/getting-started/ and https://docs.
 1. After verifying a webhook delivery on Onyx, prepare the tested source with module paths under a namespace controlled by the mainnet signer. Deploy the registry and any demo realm used in the submission on `gnoland-1`. Record their mainnet paths, deployment transaction hashes and the registry deployment height.
 2. For the production backend, use a separate database, set `GNO_CHAIN_ID=gnoland-1` and `GNO_RPC_URL=https://rpc.gno.land:443`, and set `REGISTRY_PATH` and `INDEXER_START_HEIGHT` from the mainnet deployment.
 3. Build the production frontend with `NEXT_PUBLIC_GNO_CHAIN_ID=gnoland-1`, the production `NEXT_PUBLIC_API_ORIGIN`, and the deployed `NEXT_PUBLIC_REGISTRY_PATH`. Set `NEXT_PUBLIC_DEMO_PATH` if the submission uses the demo realm.
-4. Verify the submitted app with Adena on mainnet. For an end-to-end demo, register a project, create a monitor, emit a demo event and confirm the production receiver gets the matching transaction hash. Use the production app URL and mainnet realm links in the submission.
+4. Check each exact path on [mainnet GPAS](https://gpas.gno.land/). Passing packages publish automatically. Open the published registry in Gnoweb and verify it renders the Relaybase registry.
+5. In DoraHacks, open **My BUIDLs → Relaybase → Edit → Details**. Put these two lines at the top, replacing `<namespace>` with the verified mainnet namespace. Save and reopen the submission to check the link.
+
+   ```text
+   Mainnet deployment — https://gno.land/r/<namespace>/registry
+   Mainnet realm path — gno.land/r/<namespace>/registry
+   ```
+
+6. Verify the production app with Adena on mainnet. Register a project, create a monitor, emit a demo event and confirm the receiver gets the matching transaction hash. Include the app URL and demo evidence below the mainnet details.
