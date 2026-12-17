@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Relaybase · Onyx deployment</title>
+<title>Relaybase · {{network}} deployment</title>
 <style>
   :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; background: #111113; color: #f3f3f6 }
   body { max-width: 760px; margin: 6vh auto; padding: 0 20px; overflow-wrap: anywhere }
@@ -20,8 +20,9 @@
   [role=status]:empty { display: none }
 </style>
 <main>
-  <h1>Deploy Relaybase on Onyx</h1>
-  <p>Check the account and review each package. Approving in Adena broadcasts that package to onyx-1 and uses test GNOT for fees and storage.</p>
+  <h1>Relaybase · {{network}} deployment</h1>
+  <p>Approving in Adena broadcasts one package to <strong>{{chainId}}</strong> and uses <strong>{{funds}}</strong> for gas and storage. Verify the account, source and costs before signing.</p>
+  <p>Deploy the registry first and save its transaction hash and block height for Railway. The demo is optional and requires a separate transaction.</p>
   <p><code id="address"></code></p>
   <button id="connect" disabled>Connect Adena</button>
   <p id="notice" role="status">Loading prepared packages…</p>
@@ -37,6 +38,7 @@
   </template>
 </main>
 <script type="module">
+  const chainId = '{{chainId}}';
   const connect = document.querySelector('#connect');
   const notice = document.querySelector('#notice');
   const buttons = [];
@@ -51,21 +53,22 @@
 
   async function checkWallet(address) {
     const result = await window.adena.GetAccount();
-    if (result.status !== 'success' || result.data?.chainId !== 'onyx-1' || result.data.address !== address) {
+    if (result.status !== 'success' || result.data?.chainId !== chainId || result.data.address !== address) {
       connected = false;
-      throw new Error('Select the displayed address on onyx-1 in Adena and reconnect.');
+      notice.textContent = 'Select the displayed address on ' + chainId + ' in Adena and reconnect.';
+      throw new Error(notice.textContent);
     }
   }
 
-  function showPackage(address, pkg) {
+  function showPackage(address, pkg, gpas) {
     const section = document.querySelector('#realm').content.firstElementChild.cloneNode(true);
     section.querySelector('h2').textContent = pkg.name;
     section.querySelector('code').textContent = pkg.path;
     section.querySelector('pre').textContent = pkg.files.map(file => file.name + '\n' + file.body).join('\n');
-    section.querySelector('a').href = 'https://gpas.onyx.testnets.gno.land/?path=' + pkg.path;
+    section.querySelector('a').href = gpas + '/?path=' + pkg.path;
     const button = section.querySelector('button');
     const status = section.querySelector('[role=status]');
-    const receiptKey = 'onyx-1:' + pkg.path;
+    const receiptKey = chainId + ':' + pkg.path;
     const receipt = localStorage.getItem(receiptKey);
     button.textContent = 'Deploy ' + pkg.name;
     if (receipt) {
@@ -104,9 +107,10 @@
 
   try {
     const response = await fetch('/packages');
-    const { address, packages } = await response.json();
+    const { address, packages, chainId: network, gpas } = await response.json();
+    if (network !== chainId) throw new Error('The network changed. Reload this page.');
     document.querySelector('#address').textContent = address;
-    for (const pkg of packages) showPackage(address, pkg);
+    for (const pkg of packages) showPackage(address, pkg, gpas);
     notice.textContent = '';
     connect.disabled = false;
     connect.onclick = async () => {
@@ -114,7 +118,7 @@
       connected = false;
       try {
         if (!window.adena) throw new Error('Open this page in a browser with Adena installed.');
-        const result = await window.adena.AddEstablish('Relaybase Onyx', 'onyx-1')
+        const result = await window.adena.AddEstablish('Relaybase {{network}}', chainId)
           .catch(error => {
             if (error.type === 'ALREADY_CONNECTED') return error;
             throw error;
@@ -124,7 +128,7 @@
         }
         await checkWallet(address);
         connected = true;
-        notice.textContent = 'Connected to onyx-1.';
+        notice.textContent = 'Connected to ' + chainId + '.';
       } catch (error) {
         notice.textContent = error.message || 'Unable to connect to Adena.';
       } finally {

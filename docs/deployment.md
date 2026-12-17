@@ -58,6 +58,14 @@ After preparation and testing, run `node scripts/serve-onyx.mjs <your-g1-address
 
 ## Production and submission
 
+### Deploy with Adena on mainnet
+
+For the same deployer, reuse the prepared and tested modules in `.deploy/<your-g1-address>/`. The local server compares the files with the repository sources before serving them. From the contracts repository run `node scripts/serve-mainnet.mjs <your-g1-address>` and open [the mainnet review page](http://127.0.0.1:4318/) in your Adena browser.
+
+Select the displayed address on `gnoland-1`, connect, and review the registry package. Approval broadcasts a real transaction and uses GNOT for gas and storage. Save the registry hash and block height. If the wallet does not return a receipt, check its history and GPAS before retrying. The demo is a separate optional deployment. Stop the local server with Ctrl+C after review.
+
+### Activate the application
+
 1. After verifying a webhook delivery on Onyx, prepare the tested source with module paths under a namespace controlled by the mainnet signer. Deploy the registry and any demo realm used in the submission on `gnoland-1`. Record their mainnet paths, deployment transaction hashes and the registry deployment height.
 2. For the production backend, use a separate database, set `GNO_CHAIN_ID=gnoland-1` and `GNO_RPC_URL=https://rpc.gno.land:443`, and set `REGISTRY_PATH` and `INDEXER_START_HEIGHT` from the mainnet deployment.
 3. Build the production frontend with `NEXT_PUBLIC_GNO_CHAIN_ID=gnoland-1`, the production `NEXT_PUBLIC_API_ORIGIN`, and the deployed `NEXT_PUBLIC_REGISTRY_PATH`. Set `NEXT_PUBLIC_DEMO_PATH` if the submission uses the demo realm.
