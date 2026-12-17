@@ -2,6 +2,15 @@
 
 Relaybase uses Onyx (`onyx-1`) for development and end-to-end testing. Production and submission use Gno mainnet (`gnoland-1`).
 
+## Mainnet deployment
+
+| Realm | Deployment block | Transaction hash |
+| --- | ---: | --- |
+| [Registry](https://gno.land/r/g1cdg9jusmg0zsnv7wpyyvvhua3fahduzx7f6n63/registry) | 2357014 | `F0E93FC782A69923A0F2D0B4496DDEDE3D2345DC5FC1C5983B2B14BB5CB7A783` |
+| [Demo](https://gno.land/r/g1cdg9jusmg0zsnv7wpyyvvhua3fahduzx7f6n63/demo) | 2357018 | `8C649E2FE2142F50A94E69739B543685D708CE1D24734C54ECE82352E38388FD` |
+
+For a fresh mainnet index, set `INDEXER_START_HEIGHT=2357014` and `REGISTRY_PATH=gno.land/r/g1cdg9jusmg0zsnv7wpyyvvhua3fahduzx7f6n63/registry`. Check [registry GPAS](https://gpas.gno.land/?path=gno.land/r/g1cdg9jusmg0zsnv7wpyyvvhua3fahduzx7f6n63/registry) and [demo GPAS](https://gpas.gno.land/?path=gno.land/r/g1cdg9jusmg0zsnv7wpyyvvhua3fahduzx7f6n63/demo) before making calls.
+
 ## Realms
 
 - registry: public project ownership, monitor configuration, versioned lifecycle events and a read-only machine Render API.
